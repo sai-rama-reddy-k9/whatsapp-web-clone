@@ -13,7 +13,7 @@ const Home = () => {
 
   const { user } = useAuth();
   const currentUserId = user?.id || user?._id;
-  
+
   const { socket } = useSocket();
 
   useEffect(() => {
@@ -43,16 +43,32 @@ const Home = () => {
       });
     });
 
+    socket.on("message_received", (payload) => {
+      const newMessage = payload.message || payload;
+      const incomingChatId = newMessage.chatId?._id || newMessage.chatId;
 
+      setChats((prevChats) =>
+        prevChats.map((chat) => {
+          if (chat._id === incomingChatId) {
+            return {
+              ...chat,
+              lastMessage: newMessage,
+              updatedAt: newMessage.createdAt, // Updates time sorting anchor
+            };
+          }
+          return chat;
+        }),
+      );
+    });
 
     return () => {
       socket.off("online_users");
       socket.off("user_status_changed");
+      socket.off("message_received");
     };
   }, [socket]);
 
   const activeChat = chats.find((chat) => chat._id === activeChatId);
-
 
   const activeContact = activeChat?.participants?.find(
     (p) => p._id !== currentUserId,
@@ -71,6 +87,7 @@ const Home = () => {
             currentUserId={currentUserId}
             activeChatId={activeChatId}
             setActiveChatId={setActiveChatId}
+            onlineUserIds={onlineUserIds}
           />
         </div>
         <div className="w-[70%]">
@@ -78,6 +95,7 @@ const Home = () => {
             currentUserId={currentUserId}
             activeChat={activeChat}
             isOnline={isCurrentContactOnline}
+            setChats={setChats}
           />
         </div>
       </div>

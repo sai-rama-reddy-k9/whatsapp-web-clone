@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import MessageBubble from "./MessageBubble";
 import useSocket from "../../hooks/useSocket";
 import { GetAllMessages } from "../../services/api";
+
+
 const MessageArea = ({ activeChatId, currentUserId }) => {
   const [messages, setMessages] = useState([]); // Defaulted to an array
   const { socket } = useSocket();
@@ -13,7 +15,7 @@ const MessageArea = ({ activeChatId, currentUserId }) => {
       try {
         const response = await GetAllMessages(activeChatId);
         const data = response.data;
-        setMessages(data.messages);
+        setMessages(data);
       } catch (error) {
         console.error("Could not fetch messages", error);
         setMessages([]); // fallback on error
@@ -27,10 +29,8 @@ useEffect(() => {
   if (!socket) return;
 
   const handleIncomingMessage = (payload) => {
-    // 1. Backend is sending a flat object based on logs, so payload is the message
     const newMessage = payload.message || payload;
 
-    // 2. Extract chat ID safely whether backend sent it as 'chatId' or 'chat'
     const incomingChatId =
       newMessage.chatId?._id ||
       newMessage.chatId ||
@@ -44,17 +44,19 @@ useEffect(() => {
       activeChatId,
     );
 
-    // 3. String comparison check
     if (
       incomingChatId &&
       incomingChatId.toString() === activeChatId.toString()
     ) {
       setMessages((prevMessages) => {
-        // Prevent duplicate keys if the user sent it and it echoes back
-        if (prevMessages.some((msg) => msg._id === newMessage._id)) {
-          return prevMessages;
+        // Safe check: If state somehow turned into undefined/null, default to empty array
+        const currentMessages = Array.isArray(prevMessages) ? prevMessages : [];
+
+        // Check for duplicates safely
+        if (currentMessages.some((msg) => msg?._id === newMessage._id)) {
+          return currentMessages;
         }
-        return [...prevMessages, newMessage];
+        return [...currentMessages, newMessage];
       });
     }
   };
@@ -65,7 +67,6 @@ useEffect(() => {
     socket.off("message_received", handleIncomingMessage);
   };
 }, [socket, activeChatId]);
-
   useEffect(() => {
     if (socket && activeChatId) {
       socket.emit("join_chat", activeChatId); // Or whatever your backend join event is named

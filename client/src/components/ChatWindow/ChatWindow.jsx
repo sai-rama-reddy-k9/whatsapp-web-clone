@@ -4,7 +4,7 @@ import MessageArea from "./MessageArea";
 import InputBar from "./InputBar";
 import useSocket from "../../hooks/useSocket";
 
-const ChatWindow = ({ currentUserId, activeChat, isOnline }) => {
+const ChatWindow = ({ currentUserId, activeChat, isOnline, setChats }) => {
   const [roomTyping, setRoomTyping] = useState(false);
   const { socket } = useSocket();
 
@@ -61,7 +61,7 @@ const ChatWindow = ({ currentUserId, activeChat, isOnline }) => {
         activeChatId={activeChat._id}
         currentUserId={currentUserId}
       />
-      <InputBar activeChatId={activeChat._id} />
+      <InputBar activeChatId={activeChat._id} setChats={setChats} />
     </div>
   );
 };

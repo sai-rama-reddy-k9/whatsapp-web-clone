@@ -43,7 +43,7 @@ socket.on("new_message", (payload) => {
 
   // 3. Broadcast to everyone in the room except the sender
   // Make sure you send back the format the frontend expects (nested or unnested)
-  socket.to(chatId.toString()).emit("message_received", payload);
+  io.to(chatId.toString()).emit("message_received", payload);
 });
 
     socket.on("disconnect", () => {

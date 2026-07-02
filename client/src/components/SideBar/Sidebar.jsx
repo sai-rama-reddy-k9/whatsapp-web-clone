@@ -9,6 +9,7 @@ const Sidebar = ({
   currentUserId,
   activeChatId,
   setActiveChatId,
+  onlineUserIds,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -32,6 +33,7 @@ const Sidebar = ({
             currentUserId={currentUserId}
             isActive={chat._id === activeChatId}
             onClick={() => setActiveChatId(chat._id)}
+            onlineUserIds={onlineUserIds}
           />
         ))}
       </div>

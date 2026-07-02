@@ -24,7 +24,7 @@ const sendMessage = async (req, res) => {
       { path: "sender", select: "displayName avatarUrl isOnline lastSeen" },
     ]);
 
-    res.status(200).json({ message: "New Message Sent Success.", message });
+    res.status(200).json({ status: "New Message Sent Success.", message });
   } catch (error) {
     console.error(error);
     res
@@ -39,7 +39,7 @@ const allMessages = async (req, res) => {
     const messages = await Message.find({ chatId: chatId })
       .populate("sender", "displayName phoneNumber avatarUrl isOnline lastSeen")
       .populate("chatId")
-      .sort({ updatedAt: -1 });
+      
 
     res.status(200).json(messages);
   } catch (error) {

@@ -1,10 +1,19 @@
 import React from "react";
 
-const ChatListItem = ({ chat, currentUserId, isActive, onClick }) => {
+const ChatListItem = ({
+  chat,
+  currentUserId,
+  isActive,
+  onClick,
+  onlineUserIds,
+}) => {
   // Determine the contact person details (the participant who is NOT the current logged in user)
   const contact =
     chat?.participants?.find((p) => p._id !== currentUserId) ||
     chat?.participants?.[0];
+
+
+  const isUserOnline = contact?._id ? onlineUserIds.has(contact._id) : false;
 
   // Helper to safely format timestamp
   const formatTime = (dateString) => {
@@ -22,12 +31,17 @@ const ChatListItem = ({ chat, currentUserId, isActive, onClick }) => {
       <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 mr-3 relative">
         <img
           src={contact?.avatarUrl || "https://via.placeholder.com/150"}
-          alt={contact?.chatName  }
+          alt={contact?.chatName}
           className="w-full h-full object-cover"
         />
         {/* Simple green online indicator badge if user is connected */}
-        {contact?.isOnline && (
-          <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#25d366] border-2 border-white dark:border-[#111b21] rounded-full" />
+        {isUserOnline && (
+          <div className="absolute bottom-0 right-0 w-3 h-3 transform translate-x-0.5 translate-y-0.5">
+            {/* The pulsing radar ring */}
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#25d366] opacity-75 animate-ping" />
+            {/* The solid center badge */}
+            <span className="relative block w-3 h-3 bg-[#188640] border-2 border-white dark:border-[#111b21] rounded-full" />
+          </div>
         )}
       </div>
 
@@ -57,4 +71,3 @@ const ChatListItem = ({ chat, currentUserId, isActive, onClick }) => {
 };
 
 export default ChatListItem;
-

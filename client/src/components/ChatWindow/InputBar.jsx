@@ -3,7 +3,7 @@ import { MdSentimentSatisfiedAlt, MdAttachFile, MdSend } from "react-icons/md";
 import useSocket from "../../hooks/useSocket";
 import { SendMsg } from "../../services/api"; // 1. Import the correct POST API
 
-const InputBar = ({ activeChatId }) => {
+const InputBar = ({ activeChatId, setChats }) => {
   const [inputValue, setInputValue] = useState("");
   const { socket } = useSocket();
 
@@ -43,6 +43,19 @@ const InputBar = ({ activeChatId }) => {
       if (socket) {
         socket.emit("new_message", data);
       }
+
+      setChats((prevChats) =>
+        prevChats.map((chat) => {
+          if (chat._id === activeChatId) {
+            return {
+              ...chat,
+              lastMessage: data,
+              updatedAt: data.createdAt,
+            };
+          }
+          return chat;
+        }),
+      );
 
       setInputValue("");
     } catch (error) {
